@@ -1,0 +1,158 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAC Address Formatter</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f3f4f6;
+    padding: 25px;
+}
+
+.container {
+    max-width: 550px;
+    margin: auto;
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px #0001;
+}
+
+h2 {
+    text-align: center;
+}
+
+textarea {
+    width: 100%;
+    height: 100px;
+    padding: 12px;
+    box-sizing: border-box;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 16px;
+    resize: vertical;
+}
+
+.result {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    margin-top: 10px;
+    background: #f3f4f6;
+    border-radius: 6px;
+}
+
+.result span {
+    font-weight: bold;
+    word-break: break-all;
+}
+
+.result button {
+    padding: 7px 12px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.format-name {
+    color: #666;
+    font-size: 13px;
+    min-width: 105px;
+}
+
+#message {
+    color: red;
+    margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>MAC Address Formatter</h2>
+
+<p>Paste MAC Address:</p>
+
+<textarea id="macInput"
+placeholder="Paste MAC address here..."
+oninput="formatMAC()"></textarea>
+
+<p id="message"></p>
+
+<div id="results"></div>
+
+</div>
+
+<script>
+
+function formatMAC() {
+
+    let input = document.getElementById("macInput").value;
+
+    let mac = input.replace(/[^a-fA-F0-9]/g, "").toUpperCase();
+
+    let results = document.getElementById("results");
+    let message = document.getElementById("message");
+
+    results.innerHTML = "";
+
+    if (!mac) {
+        message.innerText = "";
+        return;
+    }
+
+    if (mac.length !== 12) {
+        message.innerText = "Enter a valid 12-digit MAC address.";
+        return;
+    }
+
+    message.innerText = "";
+
+    let formats = [
+        ["Cisco", mac.match(/.{4}/g).join(".")],
+        ["4-Digit Colon", mac.match(/.{4}/g).join(":")],
+        ["Standard", mac.match(/.{2}/g).join(":")],
+        ["Hyphen", mac.match(/.{2}/g).join("-")],
+        ["No Separator", mac]
+    ];
+
+    formats.forEach(([name, value]) => {
+
+        let div = document.createElement("div");
+        div.className = "result";
+
+        let label = document.createElement("span");
+        label.className = "format-name";
+        label.textContent = name;
+
+        let output = document.createElement("span");
+        output.textContent = value;
+
+        let button = document.createElement("button");
+        button.textContent = "Copy";
+
+        button.onclick = () => {
+            navigator.clipboard.writeText(value);
+            button.textContent = "Copied!";
+            setTimeout(() => button.textContent = "Copy", 1200);
+        };
+
+        div.append(label, output, button);
+        results.appendChild(div);
+    });
+}
+
+</script>
+
+</body>
+</html>
